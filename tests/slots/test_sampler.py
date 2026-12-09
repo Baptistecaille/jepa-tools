@@ -86,3 +86,17 @@ def test_temporal_pair():
 def test_temporal_pair_missing_key():
     with pytest.raises(ValueError, match="x_t1"):
         TemporalPairSampler()({"x_t": torch.zeros(1)})
+
+
+def test_multiview_uses_first_two_views():
+    import torch
+    from jepa_tools.slots.sampler.multiview import MultiViewSampler
+
+    views = [torch.randn(2, 3, 8, 8) for _ in range(2)]
+    plan = MultiViewSampler()({"views": views})
+    assert plan.ctx_inputs is views[0] and plan.tgt_inputs is views[1]
+    assert plan.ctx_idx is None and plan.tgt_idx is None
+    with pytest.raises(ValueError, match="views"):
+        MultiViewSampler()({"x": views[0]})
+    with pytest.raises(ValueError, match="n_views"):
+        MultiViewSampler(n_views=1)
