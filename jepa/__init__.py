@@ -58,7 +58,7 @@ from .data import (
 )
 
 # Logging system
-from .loggers import create_logger, MultiLogger
+from jepa_tools.loggers import create_logger, MultiLogger
 
 # Utility functions
 from .trainer.utils import (

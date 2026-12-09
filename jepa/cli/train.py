@@ -19,9 +19,9 @@ from ..models.encoder import Encoder
 from ..models.predictor import Predictor
 from ..trainer.trainer import JEPATrainer, create_trainer
 from ..data.dataset import create_dataset
-from ..loggers.multi_logger import MultiLogger, create_logger
-from ..loggers.tensorboard_logger import TensorBoardLogger
-from ..loggers.console_logger import ConsoleLogger
+from jepa_tools.loggers.multi_logger import MultiLogger, create_logger
+from jepa_tools.loggers.tensorboard_logger import TensorBoardLogger
+from jepa_tools.loggers.console_logger import ConsoleLogger
 
 
 def parse_args():

@@ -16,11 +16,11 @@ import torch.nn as nn
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from jepa.loggers.base_logger import BaseLogger, LoggerRegistry, LogLevel
-from jepa.loggers.console_logger import ConsoleLogger
-from jepa.loggers.tensorboard_logger import TensorBoardLogger
-from jepa.loggers.wandb_logger import WandbLogger
-from jepa.loggers.multi_logger import MultiLogger, create_logger
+from jepa_tools.loggers.base_logger import BaseLogger, LoggerRegistry, LogLevel
+from jepa_tools.loggers.console_logger import ConsoleLogger
+from jepa_tools.loggers.tensorboard_logger import TensorBoardLogger
+from jepa_tools.loggers.wandb_logger import WandbLogger
+from jepa_tools.loggers.multi_logger import MultiLogger, create_logger
 
 
 class TestBaseLogger(unittest.TestCase):

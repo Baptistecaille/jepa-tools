@@ -75,7 +75,8 @@ Repository = "https://github.com/dipsivenkatesh/jepa.git"
 Changelog = "https://github.com/dipsivenkatesh/jepa/blob/main/CHANGELOG.md"
 
 [project.scripts]
-jepa-train = "jepa.cli.train:main"
+jepa-train = "jepa_tools.cli:main"
+jepa-train-legacy = "jepa.cli.train:main"
 jepa-evaluate = "jepa.cli.evaluate:main"
 
 [tool.setuptools.packages.find]
@@ -138,6 +139,7 @@ strict_equality = true
 minversion = "7.0"
 addopts = "-ra -q --strict-markers --strict-config"
 testpaths = ["tests"]
+markers = ["slow: slow tests (multi-process DDP, end-to-end training)"]
 filterwarnings = [
     "error",
     "ignore::UserWarning",

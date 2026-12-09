@@ -1,0 +1,50 @@
+# I-JEPA on images: multi-block masking, EMA target, narrow ViT predictor.
+# Reference values are sized for CIFAR-10 on one GPU. `data` is left to the user's
+# spec (see examples/). Every key a user may want to override from the command line
+# (e.g. `encoder.depth=6`) must be listed here.
+sampler:
+  name: multiblock
+  n_targets: 4
+  target_scale: [0.15, 0.2]
+  target_aspect: [0.75, 1.5]
+  context_scale: [0.85, 1.0]
+
+encoder:
+  name: vit
+  image_size: 32
+  patch_size: 4
+  dim: 384
+  depth: 12
+  heads: 6
+  in_chans: 3
+
+target:
+  name: ema
+  momentum: [0.996, 1.0]
+  layernorm: true
+
+predictor:
+  name: narrow_vit
+  dim: 192
+  depth: 6
+  heads: 6
+
+objective:
+  distance: l2
+  regularizer: none
+
+trainer:
+  epochs: 100
+  lr: 1.0e-3
+  lr_final: 1.0e-6
+  weight_decay: 0.04
+  weight_decay_end: 0.4
+  warmup_steps: 500
+  clip_grad: 1.0
+  amp: bf16
+  device: null
+  log_every: 50
+  diag_every: 200
+  diag_min_std: 0.01
+  ckpt_every: 1000
+  max_steps: null

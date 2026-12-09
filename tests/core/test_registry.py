@@ -29,13 +29,13 @@ def test_register_and_get():
 
 
 def test_unknown_name_lists_available():
-    @register("encoder", "vit")
-    class Vit:
+    @register("encoder", "tiny_test_enc")
+    class Tiny:
         pass
 
-    with pytest.raises(RegistryError, match="vit") as exc:
-        get("encoder", "vitt")
-    assert "vitt" in str(exc.value)
+    with pytest.raises(RegistryError, match="tiny_test_enc") as exc:
+        get("encoder", "tiny_test_encc")
+    assert "tiny_test_encc" in str(exc.value)
 
 
 def test_duplicate_name_rejected():

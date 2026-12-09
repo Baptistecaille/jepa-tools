@@ -24,7 +24,7 @@ from jepa.trainer.utils import create_optimizer, create_scheduler, setup_trainin
 from jepa.models.jepa import JEPA
 from jepa.models.encoder import Encoder
 from jepa.models.predictor import Predictor
-from jepa.loggers.console_logger import ConsoleLogger
+from jepa_tools.loggers.console_logger import ConsoleLogger
 
 
 class TestJEPATrainer(unittest.TestCase):

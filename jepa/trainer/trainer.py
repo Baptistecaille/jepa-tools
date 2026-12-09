@@ -23,7 +23,7 @@ except ImportError:  # pragma: no cover - tqdm is optional at runtime
     tqdm = None  # type: ignore
 
 from ..models.jepa import _is_hf_model
-from ..loggers import create_logger, BaseLogger, WandbLogger
+from jepa_tools.loggers import create_logger, BaseLogger, WandbLogger
 from ..loss_functions import mse_loss
 
 

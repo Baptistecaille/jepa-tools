@@ -36,7 +36,7 @@ def main():
         ("jepa.trainer.trainer", "- Main trainer"),
         ("jepa.config", "- Configuration system"),
         ("jepa.data", "- Data utilities"),
-        ("jepa.loggers", "- Logging system"),
+        ("jepa_tools.loggers", "- Logging system"),
         ("jepa.cli", "- Command line interface"),
     ]
     
