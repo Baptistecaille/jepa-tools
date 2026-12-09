@@ -31,18 +31,25 @@ class JEPAModule(nn.Module):
         self.predictor = predictor
         self.objective = objective
         self.spec = spec
+        #  Online embeddings of the last training_step (detached), for collapse diagnostics.
+        self.last_emb: torch.Tensor | None = None
 
     def training_step(self, batch:dict, progress:float) -> tuple[torch.Tensor, dict[str, float]]:
 
         plan = self.sampler(batch)
         # the context encoder only sees the visible tokens (ctx_idx)
         emb = self.encoder(plan.ctx_inputs, plan.ctx_idx)
+        self.last_emb = emb.detach()
         # Target
         target = self.target.encode(plan, self.encoder)
         # Predictor
         pred = self.predictor(emb, plan.ctx_idx, plan.tgt_idx)
         
         return self.objective(StepOutputs(pred=pred, target=target, emb=emb, progress=progress))
+
+    def forward(self, batch:dict, progress:float) -> tuple[torch.Tensor, dict[str, float]]:
+        """DistributedDataParallel only intercepts forward(), so route the step through it.""""
+        return self.traning_step(batch, progress)
 
     def after_step(self, progress: float) -> None:
         """ Call after each optimizer step (EMA update) """
