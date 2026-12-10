@@ -46,10 +46,12 @@ def save_checkpoint(path: str, module, optimizer, step: int, scaler=None) -> Non
     os.replace(tmp, path)
 
 
-def load_checkpoint(path: str, module, optimizer, scaler=None) -> int:
+def load_checkpoint(path: str, module, optimizer, scaler=None, rank: int = 0) -> int:
     """Restore a checkpoint in place and return the step it was saved at.
 
-    The RNG states are restored last. The file also holds numpy/python RNG states,
+    The RNG states are restored last. Only rank 0 writes the file, so ranks > 0 derive
+    their own torch stream from the saved one (they must not all draw the same masks).
+    The file also holds numpy/python RNG states,
     so it is loaded with ``weights_only=False``: only load checkpoints you trust.
     """
     payload = torch.load(path, map_location="cpu", weights_only=False)
@@ -58,4 +60,6 @@ def load_checkpoint(path: str, module, optimizer, scaler=None) -> int:
     if scaler is not None and payload.get("scaler") is not None:
         scaler.load_state_dict(payload["scaler"])
     set_rng_state(payload["rng"])
+    if rank:
+        torch.manual_seed(int(torch.randint(0, 2**62, (1,)).item()) + rank)
     return int(payload["step"])

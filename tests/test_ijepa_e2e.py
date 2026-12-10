@@ -47,3 +47,11 @@ def test_ijepa_probe_beats_random(tmp_path):
 def test_cli_unknown_key(tmp_path):
     with pytest.raises(ValueError, match="dpeth"):
         main([_write_spec(tmp_path), "encoder.dpeth=6", "--out-dir", str(tmp_path / "o")])
+
+
+def test_cli_accepts_options_between_overrides_and_seed(tmp_path):
+    out = tmp_path / "out"
+    args = [_write_spec(tmp_path), "trainer.epochs=1", "--out-dir", str(out), *SMALL[:5], "trainer.seed=0",
+            *SMALL[5:], "trainer.max_steps=2"]
+    assert main(args) == 0
+    assert json.loads((out / "metrics.json").read_text())["steps"] == 2

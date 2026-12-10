@@ -98,7 +98,7 @@ def _example_from_data(spec: RunSpec) -> dict | None:
     return make_data(spec.data).example_batch()
 
 
-def build(spec: RunSpec, example_batch: dict | None = None) -> JEPAModule:
+def build(spec: RunSpec, example_batch: dict | None = None, shape_check: bool = True) -> JEPAModule:
     encoder = _instantiate("encoder", spec.encoder)
     # Values the encoder knows and the other slots need, so the YAML does not repeat them.
     inject = {
@@ -118,7 +118,8 @@ def build(spec: RunSpec, example_batch: dict | None = None) -> JEPAModule:
     _check_collapse_guard(target, objective, spec.allow_collapse_risk)
     module = JEPAModule(sampler, encoder, target, predictor, objective, spec)
 
-    batch = example_batch if example_batch is not None else _example_from_data(spec)
+    # shape_check=False: do not build the dataset only to get an example batch.
+    batch = example_batch if example_batch is not None else (_example_from_data(spec) if shape_check else None)
     if batch is not None:
         check_shapes(module, batch)
     return module

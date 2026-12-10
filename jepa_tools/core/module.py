@@ -71,7 +71,7 @@ class JEPAModule(nn.Module):
 
         with open(os.path.join(directory, CONFIG_FILE), "r", encoding="utf-8") as f:
             spec = RunSpec.from_dict(json.load(f))
-        module = build(spec, example_batch=example_batch)
+        module = build(spec, example_batch=example_batch, shape_check=example_batch is not None)
         state = torch.load(os.path.join(directory, WEIGHTS_FILE), map_location=map_location)
         module.load_state_dict(state)
         return module

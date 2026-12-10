@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import os
+import re
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, Sequence
@@ -38,17 +39,40 @@ class RunSpec:
         return cls(**copy.deepcopy(d))
 
 
+class _YamlLoader(yaml.SafeLoader):
+    """SafeLoader that also reads ``1e-3`` (no dot) as a float, as YAML 1.2 does.
+
+    Plain PyYAML turns ``1e-3`` into the string ``'1e-3'``, which then crashes the optimizer.
+    """
+
+
+_YamlLoader.add_implicit_resolver(
+    "tag:yaml.org,2002:float",
+    re.compile(r"^[-+]?(?:[0-9][0-9_]*)(?:\.[0-9_]*)?(?:[eE][-+]?[0-9]+)$"),
+    list("-+0123456789."),
+)
+
+
+def _load_yaml(text) -> object:
+    return yaml.load(text, Loader=_YamlLoader)
+
+
 def _read_yaml(path: str | os.PathLike) -> dict:
     with open(path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f) or {}
+        return _load_yaml(f) or {}
 
 
 def _merge(base: dict, top: dict) -> dict:
     """Recursive merge; values in ``top`` win."""
     out = copy.deepcopy(base)
     for key, value in top.items():
-        if isinstance(value, dict) and isinstance(out.get(key), dict):
-            out[key] = _merge(out[key], value)
+        base = out.get(key)
+        if isinstance(value, dict) and isinstance(base, dict):
+            if "name" in value and "name" in base and value["name"] != base["name"]:
+                # A different slot type: the base's parameters belong to the old class.
+                out[key] = copy.deepcopy(value)
+            else:
+                out[key] = _merge(base, value)
         else:
             out[key] = copy.deepcopy(value)
     return out
@@ -72,7 +96,10 @@ def _apply_override(d: dict, override: str) -> None:
             f"Unknown key {leaf!r} in override {override!r} "
             f"(known: {', '.join(sorted(node))})"
         )
-    node[leaf] = yaml.safe_load(raw)
+    value = _load_yaml(raw)
+    if leaf == "name" and len(keys) > 1 and node.get("name") not in (None, value):
+        node.clear()  # switching the slot type drops the old type's parameters
+    node[leaf] = value
 
 
 def load_spec(
@@ -86,7 +113,10 @@ def load_spec(
         preset_path = Path(preset_dir or PRESET_DIR) / f"{user['preset']}.yaml"
         if not preset_path.exists():
             raise ValueError(f"Unknown preset {user['preset']!r} (looked in {preset_path.parent})")
-        merged = _merge(_read_yaml(preset_path), user)
+        base = _read_yaml(preset_path)
+        if not base:
+            raise ValueError(f"Preset {user['preset']!r} is empty ({preset_path}): it is not implemented yet")
+        merged = _merge(base, user)
     for ov in overrides:
         _apply_override(merged, ov)
     return RunSpec.from_dict(merged)

@@ -48,3 +48,4 @@ trainer:
   diag_min_std: 0.01
   ckpt_every: 1000
   max_steps: null
+  seed: null

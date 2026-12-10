@@ -54,7 +54,7 @@ def linear_probe(
     mean, std = x_train.mean(0, keepdim=True), x_train.std(0, keepdim=True).clamp_min(1e-6)
     x_train, x_val = (x_train - mean) / std, (x_val - mean) / std
 
-    with torch.random.fork_rng(devices=[]):
+    with torch.random.fork_rng():  # CPU and every CUDA device: manual_seed seeds them all
         torch.manual_seed(0)
         clf = nn.Linear(x_train.shape[1], num_classes)
         opt = torch.optim.Adam(clf.parameters(), lr=lr)

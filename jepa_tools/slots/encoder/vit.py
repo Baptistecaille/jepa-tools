@@ -25,6 +25,7 @@ class ViTEncoder(nn.Module):
         depth: number of Transformer blocks.
         heads: attention heads per block.
         in_chans: input channels (3 for RGB).
+        dropout: dropout inside the blocks (0 as in I-JEPA: the EMA target must be deterministic).
 
     Output shape is (B, N, dim) with N = (image_size // patch_size) ** 2.
     """
@@ -37,6 +38,7 @@ class ViTEncoder(nn.Module):
         depth: int,
         heads: int = 6,
         in_chans: int = 3,
+        dropout: float = 0.0,
     ):
         super().__init__()
         # Fail early with a readable message instead of an obscure shape error later.
@@ -65,6 +67,7 @@ class ViTEncoder(nn.Module):
             nhead=heads,
             dim_feedforward=4 * dim,
             activation="gelu",
+            dropout=dropout,
             batch_first=True,  # tensors are (B, N, D)
             norm_first=True,  # pre-norm: LayerNorm before attention / MLP (more stable)
         )

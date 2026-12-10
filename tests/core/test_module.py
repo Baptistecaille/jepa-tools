@@ -149,3 +149,22 @@ def test_unknown_piece_lists_available():
     d["encoder"] = dict(d["encoder"], name="vitt")
     with pytest.raises(registry.RegistryError, match="vit"):
         make(d, images())
+
+
+def test_from_pretrained_does_not_need_the_dataset(tmp_path):
+    import json
+
+    module = make(ijepa_dict(), images())
+    module.save_pretrained(str(tmp_path))
+    cfg = json.loads((tmp_path / "config.json").read_text())
+    cfg["data"] = {"name": "cifar10", "root": str(tmp_path / "missing"), "download": False}
+    (tmp_path / "config.json").write_text(json.dumps(cfg))
+    JEPAModule.from_pretrained(str(tmp_path))  # no dataset access, no shape check
+
+
+def test_ema_targets_are_deterministic_in_train_mode():
+    module = make(ijepa_dict(), images())
+    module.train()
+    plan = module.sampler(images())
+    a, b = module.target.encode(plan, module.encoder), module.target.encode(plan, module.encoder)
+    torch.testing.assert_close(a, b)

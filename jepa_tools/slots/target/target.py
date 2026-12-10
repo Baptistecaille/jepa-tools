@@ -82,6 +82,13 @@ class EMATarget(Target):
         # Kept in a list so it is NOT registered as a submodule: otherwise the online
         # weights would appear twice in state_dict.
         self._online = [online_encoder]
+        self.encoder.eval()
+
+    def train(self, mode: bool = True):
+        # The target must be deterministic (no dropout), even when the module is in train().
+        super().train(mode)
+        self.encoder.eval()
+        return self
 
     @torch.no_grad()
     def encode(self, plan: Plan, online_encoder: nn.Module) -> Tensor:
@@ -127,6 +134,7 @@ class FrozenTarget(Target):
     def __init__(self, online_encoder: nn.Module, path: str | None = None):
         super().__init__()
         self.encoder = copy.deepcopy(online_encoder)
+        self._online = [online_encoder]  # not registered: what gets trained, hence evaluated
         if path is not None:
             self.encoder.load_state_dict(torch.load(path, map_location="cpu"))
         for p in self.encoder.parameters():
@@ -144,4 +152,5 @@ class FrozenTarget(Target):
         return _select(self.encoder(plan.tgt_inputs), plan.tgt_idx)
 
     def eval_encoder(self) -> nn.Module:
-        return self.encoder
+        # The frozen copy is only the teacher; the encoder being trained is the online one.
+        return self._online[0]

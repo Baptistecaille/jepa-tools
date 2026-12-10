@@ -30,9 +30,10 @@ class NarrowViTPredictor(nn.Module):
         depth: number of Transformer blocks.
         num_tokens: size of the FULL token grid (positions are indices into it).
         heads: attention heads.
+        dropout: dropout inside the blocks (0 as in I-JEPA).
     """
 
-    def __init__(self, in_dim: int, dim: int, depth: int, num_tokens: int, heads: int = 6):
+    def __init__(self, in_dim: int, dim: int, depth: int, num_tokens: int, heads: int = 6, dropout: float = 0.0):
         super().__init__()
         if dim % heads != 0:
             raise ValueError(f"dim ({dim}) must be divisible by heads ({heads})")
@@ -46,6 +47,7 @@ class NarrowViTPredictor(nn.Module):
             nhead=heads,
             dim_feedforward=4 * dim,
             activation="gelu",
+            dropout=dropout,
             batch_first=True,
             norm_first=True,
         )

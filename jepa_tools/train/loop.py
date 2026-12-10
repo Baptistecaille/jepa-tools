@@ -34,6 +34,7 @@ class TrainerConfig:
     diag_min_std: float = 0.01
     ckpt_every: int = 0  # 0 = no checkpoints
     max_steps: int | None = None  # stop early (the schedules still assume the full run)
+    seed: int | None = None  # global RNG seed, applied by the CLI before build (None = unseeded)
 
     @classmethod
     def from_dict(cls, d: dict) -> "TrainerConfig":
@@ -90,9 +91,14 @@ def fit(module, data, trainer_spec: dict, loggers=None, resume: str | None = Non
         stop_at = min(total_steps, cfg.max_steps) if cfg.max_steps is not None else total_steps
         wd_end = cfg.weight_decay if cfg.weight_decay_end is None else cfg.weight_decay_end
 
-        trainable = [p for p in module.parameters() if p.requires_grad]
-        optimizer = torch.optim.AdamW(trainable, lr=cfg.lr, weight_decay=cfg.weight_decay)
-        step = load_checkpoint(resume, module, optimizer) if resume else 0
+        named = [(n, p) for n, p in module.named_parameters() if p.requires_grad]
+        trainable = [p for _, p in named]
+        # Like I-JEPA: biases, norm gains (1-D), positional embeddings and the mask token are not decayed.
+        no_decay = [p for n, p in named if p.ndim <= 1 or any(k in n for k in ("bias", "pos_embed", "mask_token"))]
+        decay = [p for p in trainable if not any(p is q for q in no_decay)]
+        groups = [{"params": g, "decay": d} for g, d in ((decay, True), (no_decay, False)) if g]
+        optimizer = torch.optim.AdamW(groups, lr=cfg.lr, weight_decay=cfg.weight_decay)
+        step = load_checkpoint(resume, module, optimizer, rank=rank) if resume else 0
         model = DDP(module, device_ids=[device.index] if device.type == "cuda" else None) if world > 1 else module
 
         if main and loggers is not None:
@@ -113,7 +119,7 @@ def fit(module, data, trainer_spec: dict, loggers=None, resume: str | None = Non
                 lr = cosine_with_warmup(step, total_steps, cfg.warmup_steps, cfg.lr, cfg.lr_final)
                 wd = momentum_at(progress, cfg.weight_decay, wd_end)
                 for group in optimizer.param_groups:
-                    group["lr"], group["weight_decay"] = lr, wd
+                    group["lr"], group["weight_decay"] = lr, (wd if group["decay"] else 0.0)
 
                 batch = _to_device(batch, device)
                 with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=cfg.amp == "bf16"):

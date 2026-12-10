@@ -26,3 +26,18 @@ def test_source_dict_not_mutated():
     d = {"encoder": {"depth": 1}}
     load_spec(d, ["encoder.depth=3"])
     assert d == {"encoder": {"depth": 1}}
+
+
+def test_exponent_without_dot_is_a_float():
+    spec = load_spec({"preset": "ijepa"}, ["trainer.lr=1e-3", "trainer.weight_decay=5e-2"])
+    assert spec.trainer["lr"] == 1e-3 and spec.trainer["weight_decay"] == 5e-2
+
+
+def test_changing_a_slot_name_drops_the_preset_parameters():
+    spec = load_spec({"preset": "ijepa", "target": {"name": "shared"}}, ["predictor.name=identity"])
+    assert spec.target == {"name": "shared"} and spec.predictor == {"name": "identity"}
+
+
+def test_empty_preset_is_rejected():
+    with pytest.raises(ValueError, match="empty"):
+        load_spec({"preset": "lejepa"})

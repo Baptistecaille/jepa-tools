@@ -137,4 +137,15 @@ def test_frozen_loads_pretrained_weights(tmp_path):
     t = FrozenTarget(TinyEnc(), path=path)
     for a, b in zip(t.encoder.parameters(), pretrained.parameters()):
         assert torch.equal(a, b)
-    assert t.eval_encoder() is t.encoder
+    assert t.eval_encoder() is not t.encoder  # the trained (online) encoder is evaluated
+
+
+def test_frozen_evaluates_the_online_encoder():
+    online = TinyEnc()
+    assert FrozenTarget(online).eval_encoder() is online
+
+
+def test_ema_target_stays_in_eval_mode():
+    t = EMATarget(TinyEnc())
+    t.train()
+    assert not t.encoder.training

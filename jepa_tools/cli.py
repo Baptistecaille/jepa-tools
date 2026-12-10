@@ -7,6 +7,8 @@ import json
 import os
 from typing import Sequence
 
+import torch
+
 from .core.build import build
 from .core.spec import load_spec
 from .data import make_data
@@ -20,10 +22,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("overrides", nargs="*", help="overrides like encoder.depth=6")
     parser.add_argument("--out-dir", default="runs/default", help="checkpoints and metrics.json go here")
     parser.add_argument("--resume", default=None, help="checkpoint to continue from")
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)  # overrides may come before or after options
 
     spec = load_spec(args.spec, args.overrides)
+    seed = spec.trainer.get("seed")
+    if seed is not None:
+        torch.manual_seed(seed)  # same weights on every rank
     module = build(spec)
+    if seed is not None:
+        torch.manual_seed(seed + int(os.environ.get("RANK", "0")))  # different masks per rank
     data = make_data(spec.data)
     result = fit(module, data, spec.trainer, resume=args.resume, out_dir=args.out_dir)
 
