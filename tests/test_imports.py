@@ -16,7 +16,7 @@ class Blocker:
             attempts.append(name)
             raise ImportError(name)
 sys.meta_path.insert(0, Blocker())
-import jepa_tools, jepa
+import jepa_tools, jepa_tools.cli, jepa_tools.loggers, jepa_tools.data, jepa_tools.eval
 print(attempts)
 """
 
@@ -30,7 +30,7 @@ def test_import_is_light():
 
 
 def test_all_names_exist():
-    import jepa
+    import jepa_tools as jepa
 
     missing = [n for n in jepa.__all__ if not hasattr(jepa, n)]
     assert missing == []

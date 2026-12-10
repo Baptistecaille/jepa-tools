@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jepa"
-version = "0.1.10"
-description = "Joint-Embedding Predictive Architecture for Self-Supervised Learning"
+name = "jepa-tools"
+version = "0.2.0.dev0"
+description = "Slot-based Joint-Embedding Predictive Architectures (I-JEPA, temporal JEPA, LeJEPA)"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [
@@ -29,7 +29,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9", 
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -41,7 +40,7 @@ dependencies = [
     "torch>=1.12.0",
     "numpy>=1.21.0",
     "pyyaml>=6.0",
-    "pillow>=9.0.0",  # imported at module level by jepa.data
+    "pillow>=9.0.0",  # imported at module level by jepa_tools.data
 ]
 
 [project.optional-dependencies]
@@ -65,31 +64,23 @@ docs = [
     "sphinx-autodoc-typehints>=1.19.0",
 ]
 all = [
-    "jepa[vision,logging,hf,plot,dev,docs]"
+    "jepa-tools[vision,logging,hf,plot,dev,docs]"
 ]
 
 [project.urls]
-Homepage = "https://github.com/dipsivenkatesh/jepa"
-Documentation = "https://jepa.readthedocs.io/"
-Repository = "https://github.com/dipsivenkatesh/jepa.git"
-"Bug Tracker" = "https://github.com/dipsivenkatesh/jepa/issues"
-Changelog = "https://github.com/dipsivenkatesh/jepa/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Baptistecaille/jepa-tools"
+Repository = "https://github.com/Baptistecaille/jepa-tools.git"
+"Bug Tracker" = "https://github.com/Baptistecaille/jepa-tools/issues"
+Changelog = "https://github.com/Baptistecaille/jepa-tools/blob/main/CHANGELOG.md"
 
 [project.scripts]
 jepa-train = "jepa_tools.cli:main"
-jepa-train-legacy = "jepa.cli.train:main"
-jepa-evaluate = "jepa.cli.evaluate:main"
 
 [tool.setuptools.packages.find]
-include = ["jepa*", "jepa_tools*"]
-exclude = ["tests*", "old_structure*", "examples*", "dist*", "build*"]
+include = ["jepa_tools*"]
+exclude = ["tests*", "examples*", "dist*", "build*"]
 
 [tool.setuptools.package-data]
-jepa = [
-    "config/*.yaml",
-    "config/*.yml", 
-    "py.typed"
-]
 jepa_tools = [
     "presets/*.yaml",
 ]

@@ -1,0 +1,9 @@
+# I-JEPA on synthetic images, small enough for a CPU:
+#   jepa-train examples/ijepa_fake.yaml --out-dir runs/ijepa
+# For CIFAR-10 on a GPU, drop the `encoder`/`predictor`/`trainer` overrides below and use
+#   data: {name: cifar10, root: ./data, download: true}
+preset: ijepa
+data: {name: fake_images, n_train: 256, n_val: 64, image_size: 16, num_classes: 4, batch_size: 32}
+encoder: {image_size: 16, patch_size: 4, dim: 64, depth: 2, heads: 4}
+predictor: {dim: 32, depth: 2, heads: 4}
+trainer: {epochs: 2, warmup_steps: 5, amp: none, device: cpu, ckpt_every: 0, diag_every: 0}

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (BREAKING)
+- The package is now `jepa_tools` (project name `jepa-tools`). The legacy `jepa` package, its
+  `JEPA` / `JEPAAction` / `JEPAInterleaved` models, trainer, config dataclasses, `jepa-evaluate`
+  and `jepa-train-legacy` entry points are removed. There is no backward compatibility; git
+  history keeps the old code.
+- A run is fully described by a spec (YAML or `RunSpec`) saved with every checkpoint; train with
+  `jepa-train spec.yaml key=value ...`.
+
+### Added
+- Slot architecture (sampler, encoder, target, predictor, objective) with a decorator registry.
+- Presets `ijepa`, `temporal` and `lejepa` (multiview + SIGReg), a thin training loop with
+  resumable checkpoints and DDP, a linear probe, collapse diagnostics, guard-rails against
+  shared-encoder collapse, and a registry conformance test suite.
+- Loggers (console, TensorBoard, W&B) moved to `jepa_tools.loggers`; the W&B key is
+  `logging.wandb` everywhere.
+
 ### Planned
 - GPU optimizations with Triton kernels
 - Additional pre-trained models
