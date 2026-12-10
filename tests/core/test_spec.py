@@ -38,6 +38,14 @@ def test_changing_a_slot_name_drops_the_preset_parameters():
     assert spec.target == {"name": "shared"} and spec.predictor == {"name": "identity"}
 
 
-def test_empty_preset_is_rejected():
+def test_empty_preset_is_rejected(tmp_path):
+    (tmp_path / "blank.yaml").write_text("")
     with pytest.raises(ValueError, match="empty"):
-        load_spec({"preset": "lejepa"})
+        load_spec({"preset": "blank"}, preset_dir=tmp_path)
+
+
+def test_changing_the_regularizer_drops_the_old_regularizer_parameters():
+    # lejepa carries sigreg's num_slices: it must not reach another regularizer.
+    assert "num_slices" not in load_spec({"preset": "lejepa"}, ["objective.regularizer=none"]).objective
+    spec = load_spec({"preset": "lejepa", "objective": {"regularizer": "vicreg"}})
+    assert "num_slices" not in spec.objective and spec.objective["reg_weight"] == 0.02

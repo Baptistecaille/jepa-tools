@@ -12,6 +12,8 @@ from typing import Any, Sequence
 import yaml
 
 PRESET_DIR = Path(__file__).resolve().parent.parent / "presets"
+# Keys of `objective` that belong to every regularizer; the others are the regularizer's own parameters.
+_OBJECTIVE_KEYS = {"distance", "regularizer", "distance_weight", "reg_weight"}
 SECTIONS = ("data", "sampler", "encoder", "target", "predictor", "objective", "trainer")
 
 
@@ -72,6 +74,8 @@ def _merge(base: dict, top: dict) -> dict:
                 # A different slot type: the base's parameters belong to the old class.
                 out[key] = copy.deepcopy(value)
             else:
+                if key == "objective" and "regularizer" in value and value["regularizer"] != base.get("regularizer"):
+                    base = {k: v for k, v in base.items() if k in _OBJECTIVE_KEYS}  # old regularizer's parameters
                 out[key] = _merge(base, value)
         else:
             out[key] = copy.deepcopy(value)
@@ -99,6 +103,9 @@ def _apply_override(d: dict, override: str) -> None:
     value = _load_yaml(raw)
     if leaf == "name" and len(keys) > 1 and node.get("name") not in (None, value):
         node.clear()  # switching the slot type drops the old type's parameters
+    if keys[:2] == ["objective", "regularizer"] and len(keys) == 2 and node.get("regularizer") not in (None, value):
+        for k in [k for k in node if k not in _OBJECTIVE_KEYS]:
+            del node[k]  # switching the regularizer drops the old one's parameters
     node[leaf] = value
 
 

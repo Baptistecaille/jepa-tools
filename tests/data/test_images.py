@@ -118,3 +118,15 @@ def test_build_shape_check_uses_data_spec_to_catch_mismatch():
     ))
     with pytest.raises(ValueError, match="shape check failed in encoder"):
         build(spec)
+
+
+def test_views_are_extra_augmented_copies():
+    data = make_data(dict(FAKE, views=2))
+    batch = next(iter(data.train_loader()))
+    assert len(batch["views"]) == 2 and batch["views"][0].shape == batch["x"].shape
+    assert not torch.equal(batch["views"][0], batch["views"][1])
+    again = next(iter(make_data(dict(FAKE, views=2)).train_loader()))
+    assert torch.equal(batch["views"][0], again["views"][0])  # deterministic
+    assert "views" not in next(iter(data.val_loader()))
+    assert len(data.example_batch()["views"]) == 2
+    assert "views" not in make_data(FAKE).example_batch()
