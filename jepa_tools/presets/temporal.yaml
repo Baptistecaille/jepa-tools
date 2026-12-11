@@ -1,0 +1,42 @@
+# Temporal JEPA on vectors: predict the embedding of x_{t+1} from x_t.
+# Shared encoder with stop-gradient: VICReg is required, otherwise it collapses.
+sampler:
+  name: temporal_pair
+
+encoder:
+  name: mlp
+  in_dim: 16
+  dim: 64
+  hidden: 256
+  depth: 2
+
+target:
+  name: shared
+  detach: true
+
+predictor:
+  name: mlp
+  dim: 64   # must equal encoder.dim (the predictor maps embeddings to embeddings)
+  hidden: 256
+  depth: 2
+
+objective:
+  distance: l2
+  regularizer: vicreg
+
+trainer:
+  epochs: 50
+  lr: 1.0e-3
+  lr_final: 1.0e-5
+  weight_decay: 0.0
+  weight_decay_end: 0.0
+  warmup_steps: 50
+  clip_grad: 1.0
+  amp: none
+  device: null
+  log_every: 50
+  diag_every: 200
+  diag_min_std: 0.01
+  ckpt_every: 1000
+  max_steps: null
+  seed: null

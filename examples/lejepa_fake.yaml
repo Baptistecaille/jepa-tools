@@ -1,0 +1,6 @@
+# LeJEPA (multiview + SIGReg) on synthetic images, small enough for a CPU:
+#   jepa-train examples/lejepa_fake.yaml --out-dir runs/lejepa
+preset: lejepa
+data: {name: fake_images, n_train: 256, n_val: 64, image_size: 16, num_classes: 4, batch_size: 32, views: 2}
+encoder: {image_size: 16, patch_size: 4, dim: 64, depth: 2, heads: 4}
+trainer: {epochs: 2, lr: 0.002, warmup_steps: 5, amp: none, device: cpu, ckpt_every: 0, diag_every: 0}

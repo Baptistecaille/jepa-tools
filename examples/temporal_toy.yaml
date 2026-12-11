@@ -1,0 +1,5 @@
+# Temporal JEPA on toy vectors (x_t -> x_{t+1}), runs in seconds on a CPU:
+#   jepa-train examples/temporal_toy.yaml --out-dir runs/temporal
+preset: temporal
+data: {name: toy_temporal, dim: 16}
+trainer: {epochs: 5, amp: none, device: cpu, ckpt_every: 0, diag_every: 0}
